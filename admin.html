@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — Lumexa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%23c9a227'>L</text></svg>" />
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="login-wrap" id="loginWrap">
+    <form class="login-card" id="loginForm">
+      <span class="brand">LUM<span>E</span>XA</span>
+      <p class="sub">Owner / Admin Portal</p>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" required placeholder="Enter admin password" autofocus />
+      </div>
+      <button type="submit" class="btn btn-gold btn-block">Log In</button>
+      <p class="login-hint">Default password: <strong>admin123</strong> — change it from Settings after logging in.</p>
+    </form>
+  </div>
+
+  <!-- ===== ADMIN SHELL ===== -->
+  <div class="admin-shell" id="adminShell" style="display:none">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand">LUM<span>E</span>XA</a>
+      <button class="side-link active" data-view="dashboard">Dashboard</button>
+      <button class="side-link" data-view="orders">Orders</button>
+      <button class="side-link" data-view="add">Add Product</button>
+      <button class="side-link" data-view="products">Manage Products</button>
+      <button class="side-link" data-view="homepage">Homepage</button>
+      <button class="side-link" data-view="newsletter">Newsletter</button>
+      <button class="side-link" data-view="settings">Settings</button>
+      <div class="spacer"></div>
+      <a href="index.html" class="side-link">View Store</a>
+      <button class="side-link" id="logoutBtn">Log Out</button>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="admin-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="muted">An overview of your store</p>
+          </div>
+          <a href="index.html" class="btn btn-outline btn-sm">Open Storefront</a>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="admin-head"><h1 style="font-size:1.4rem">Recent Orders</h1></div>
+        <div class="table-wrap">
+          <table id="recentOrdersTable">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section class="view" id="view-orders">
+        <div class="admin-head">
+          <div><h1>Orders</h1><p class="muted">Manage all your orders</p></div>
+          <select class="status-select" id="orderFilter">
+            <option value="all">All Orders</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="ordersTable">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Add product -->
+      <section class="view" id="view-add">
+        <div class="admin-head"><div><h1>Add Product</h1><p class="muted">Upload a new product — it goes live on the store as soon as you save</p></div></div>
+        <form class="form-panel" id="productForm">
+          <h3>Product Details</h3>
+          <div class="field">
+            <label>Product Name *</label>
+            <input name="name" required placeholder="e.g. Signature Leather Wallet" />
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea name="description" placeholder="Describe the product..."></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Price (Rs) *</label>
+              <input name="price" type="number" min="0" step="1" required placeholder="2500" />
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <input name="category" placeholder="e.g. Accessories" list="catList" />
+              <datalist id="catList"></datalist>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Stock (leave empty for unlimited)</label>
+              <input name="stock" type="number" min="0" step="1" placeholder="Unlimited" />
+            </div>
+            <div class="field">
+              <label>Review Count (social proof)</label>
+              <input name="reviews" type="number" min="0" step="1" placeholder="e.g. 42" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Product Image</label>
+            <div class="dropzone" id="dropzone">
+              <div>Click to select an image</div>
+              <small>JPG / PNG — smaller images preferred (max ~1MB recommended)</small>
+              <input type="file" id="imageInput" accept="image/*" hidden />
+            </div>
+            <div class="img-preview" id="imgPreview"><img id="previewImg" alt="preview" /></div>
+          </div>
+
+          <div class="form-section-title">Sales &amp; Promotion</div>
+          <div class="field">
+            <label>Badge</label>
+            <select name="badge">
+              <option value="">None</option>
+              <option value="Bestseller">Bestseller</option>
+              <option value="New">New</option>
+              <option value="Limited">Limited</option>
+            </select>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="featuredCheck" name="featured" />
+            <label for="featuredCheck">Show in "Best Sellers" on the homepage</label>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block">Publish Product</button>
+        </form>
+      </section>
+
+      <!-- Manage products -->
+      <section class="view" id="view-products">
+        <div class="admin-head"><div><h1>Manage Products</h1><p class="muted">Hide, feature or delete existing products</p></div></div>
+        <div class="table-wrap">
+          <table id="productsTable">
+            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Homepage editor -->
+      <section class="view" id="view-homepage">
+        <div class="admin-head"><div><h1>Homepage</h1><p class="muted">Edit the storefront's hero, trust badges and newsletter copy</p></div></div>
+        <form class="form-panel wide" id="homepageForm">
+          <div class="form-section-title">Hero</div>
+          <div class="field">
+            <label>Overline</label>
+            <input name="heroOverline" placeholder="The Lumexa Collection" />
+          </div>
+          <div class="field">
+            <label>Headline</label>
+            <textarea name="heroTitle" placeholder="Timeless Elegance, Crafted For You."></textarea>
+          </div>
+          <div class="field">
+            <label>Subheadline</label>
+            <textarea name="heroSubtitle" placeholder="Describe your brand in one or two sentences"></textarea>
+          </div>
+          <div class="field">
+            <label>Background Image URL (optional)</label>
+            <input name="heroImage" placeholder="https://..." />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Rating (out of 5)</label>
+              <input name="ratingValue" placeholder="4.9" />
+            </div>
+            <div class="field">
+              <label>Rating Caption</label>
+              <input name="ratingCount" placeholder="10,000+ happy customers" />
+            </div>
+          </div>
+
+          <div class="form-section-title">Trust Badges</div>
+          <div class="field-row">
+            <div class="field"><label>Badge 1 Title</label><input name="trust1Title" /></div>
+            <div class="field"><label>Badge 1 Subtitle</label><input name="trust1Sub" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Badge 2 Title</label><input name="trust2Title" /></div>
+            <div class="field"><label>Badge 2 Subtitle</label><input name="trust2Sub" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Badge 3 Title</label><input name="trust3Title" /></div>
+            <div class="field"><label>Badge 3 Subtitle</label><input name="trust3Sub" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Badge 4 Title</label><input name="trust4Title" /></div>
+            <div class="field"><label>Badge 4 Subtitle</label><input name="trust4Sub" /></div>
+          </div>
+
+          <div class="form-section-title">Newsletter</div>
+          <div class="field">
+            <label>Overline</label>
+            <input name="newsletterTitle" placeholder="Join Lumexa" />
+          </div>
+          <div class="field">
+            <label>Headline</label>
+            <input name="newsletterSubtitle" placeholder="Get 10% off your first order" />
+          </div>
+          <div class="field">
+            <label>Body</label>
+            <textarea name="newsletterBody" placeholder="Subscribe for early access..."></textarea>
+          </div>
+
+          <div class="form-section-title">Footer</div>
+          <div class="field">
+            <label>Brand Blurb</label>
+            <textarea name="brandBlurb" placeholder="One line about your brand"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block">Save Homepage</button>
+        </form>
+      </section>
+
+      <!-- Newsletter subscribers -->
+      <section class="view" id="view-newsletter">
+        <div class="admin-head">
+          <div><h1>Newsletter</h1><p class="muted">Everyone who's subscribed from the homepage</p></div>
+          <span class="sub-count" id="subCount">0 subscribers</span>
+        </div>
+        <div class="table-wrap">
+          <table id="subscribersTable">
+            <thead><tr><th>Email</th><th>Subscribed</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings">
+        <div class="admin-head"><div><h1>Settings</h1><p class="muted">Store and admin settings</p></div></div>
+        <form class="form-panel" id="settingsForm">
+          <h3>Store Settings</h3>
+          <div class="field">
+            <label>Currency Symbol</label>
+            <input name="currency" placeholder="Rs" />
+          </div>
+          <h3 style="margin-top:24px">Change Admin Password</h3>
+          <div class="field">
+            <label>New Password (leave empty to keep current)</label>
+            <input name="newPassword" type="password" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-gold">Save Settings</button>
+          <hr style="border-color:var(--line-soft);margin:28px 0" />
+          <h3 style="color:var(--red)">Danger Zone</h3>
+          <p class="muted" style="margin-bottom:14px;font-size:0.85rem">This permanently deletes all data (products and orders).</p>
+          <button type="button" class="btn btn-danger" id="resetBtn">Reset All Data</button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Order detail modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal" id="orderModalBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
